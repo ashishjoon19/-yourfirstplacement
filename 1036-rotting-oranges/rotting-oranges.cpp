@@ -1,52 +1,48 @@
 class Solution {
+    private:
+    void settime(int i,int j,vector<vector<int>>& grid,vector<vector<int>>&time,int cur){
+        if(i<0 || i>= grid.size() || j<0 || j>=grid[0].size())  return;
+        if(cur>=time[i][j])
+            return;
+        grid[i][j]=2;
+        time[i][j]=cur;
+        if(i+1 < grid.size() && grid[i+1][j]==1)
+            settime(i+1,j,grid,time,cur+1);
+        if(i-1>=0 && grid[i-1][j]==1)
+            settime(i-1,j,grid,time,cur+1);
+        if(j+1<grid[0].size() && grid[i][j+1]==1)
+            settime(i,j+1,grid,time,cur+1);
+        if(j-1>=0 && grid[i][j-1]==1)
+            settime(i,j-1,grid,time,cur+1);
+        grid[i][j]=1;
+    }
 public:
     int orangesRotting(vector<vector<int>>& grid) {
-        queue<pair<int,int>>q;
         int m=grid.size();
         int n=grid[0].size();
-        vector<vector<int>>vis(m,vector<int>(n,0));
+        vector<vector<int>>time(m,vector<int>(n,INT_MAX));
         for(int i=0;i<m;i++){
             for(int j=0;j<n;j++){
                 if(grid[i][j]==2){
-                    q.push({i,j});
+                    if(i+1 < m && grid[i+1][j]==1)
+                        settime(i+1,j,grid,time,1);
+                    if(i-1>=0 && grid[i-1][j]==1)
+                        settime(i-1,j,grid,time,1);
+                    if(j+1<n && grid[i][j+1]==1)
+                        settime(i,j+1,grid,time,1);
+                    if(j-1>=0 && grid[i][j-1]==1)
+                        settime(i,j-1,grid,time,1);
                 }
             }
         }
-        q.push({-1,-1});
         int res=0;
-        while(!q.empty()){
-            pair<int,int>p=q.front();
-            q.pop();
-            int i=p.first;
-            int j=p.second;
-            if(i==-1){
-                if(q.empty())
-                    break;
-                res++;
-                q.push({-1,-1});
-                continue;
-            }
-            if(i+1 < m && grid[i+1][j]==1 && vis[i+1][j] ==0){
-                q.push({i+1,j});
-                vis[i+1][j]=1;
-            }
-            if(i-1 >=0 && grid[i-1][j]==1 && vis[i-1][j] ==0){
-                q.push({i-1,j});
-                vis[i-1][j]=1;
-            }
-            if(j+1 < n && grid[i][j+1]==1 && vis[i][j+1] ==0){
-                q.push({i,j+1});
-                vis[i][j+1]=1;
-            }
-            if(j-1 >=0  && grid[i][j-1]==1 && vis[i][j-1] ==0){
-                q.push({i,j-1});
-                vis[i][j-1]=1;
-            }
-        }
         for(int i=0;i<m;i++){
             for(int j=0;j<n;j++){
-                if(grid[i][j]==1 && vis[i][j]==0)
+                if(time[i][j]==INT_MAX && grid[i][j]==1)
                     return -1;
+                if(time[i][j]!=INT_MAX){
+                    res=max(res,time[i][j]);
+                }
             }
         }
         return res;
