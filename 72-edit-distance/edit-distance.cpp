@@ -1,41 +1,29 @@
 class Solution {
-private:
-    int m;
-    int n;
+    private:
     vector<vector<int>>dp;
-    int find(int i,int j,string &word1, string &word2){
-        if(j==n)
-            return m-i;
-        else if(i>=m && j<n){
-            return n-j;
+        int find(string w1, string w2,int i,int j){
+            if(i==w1.length() && j!= w2.length())
+                return w2.length()-j;
+            else if(j==w2.length() && i!=w1.length())
+                return w1.length()-i;
+            else if(i==w1.length() && j== w2.length())
+                return 0;
+            if(dp[i][j]!=-1)
+                return dp[i][j];
+            if(w1[i]==w2[j])
+                return dp[i][j]=find(w1,w2,i+1,j+1);
+            else{
+                int val1=find(w1,w2,i,j+1);
+                int val2=find(w1,w2,i+1,j);
+                int val3=find(w1,w2,i+1,j+1);
+                val1= min(val1,val2);
+                val1=min(val1,val3);
+                return dp[i][j]=val1+1;
+            }
         }
-        if(dp[i][j]!=-1) return dp[i][j];
-        if(word1[i]==word2[j]){
-            dp[i][j]= find(i+1,j+1,word1,word2);
-        }
-        else{
-            int res=find(i+1,j,word1,word2);//delete
-            if(res!=INT_MAX)
-                res+=1;
-            int temp=find(i+1,j+1,word1,word2);
-            if(temp!=INT_MAX)
-                res=min(res,1+temp);//replace
-            temp=find(i,j+1,word1,word2);
-            if(temp!=INT_MAX)
-                res=min(res,1+temp);//insert
-            dp[i][j]= res;
-        }
-        return dp[i][j];
-    }
 public:
     int minDistance(string word1, string word2) {
-        m=word1.length();
-        n=word2.length();
-        dp.resize(m+1,vector<int>(n+1,-1));
-        if(m==0)
-            return n;
-        if(n==0)
-            return m;
-        return find(0,0,word1,word2);
+        dp.resize(word1.size()+1,vector<int>(word2.size()+1,-1));
+        return find(word1,word2,0,0);
     }
 };
